@@ -18,13 +18,13 @@ int main() {
     
     cv::cvtColor(img, hsv, cv::COLOR_BGR2HSV);
 
-    cv::Scalar lower_green = cv::Scalar(35, 80, 80);
+    cv::Scalar lower_green = cv::Scalar(35, 80, 50);
     cv::Scalar upper_green = cv::Scalar(85, 255, 255);
     
     cv::Mat mask;
     cv::inRange(hsv, lower_green, upper_green, mask);
 
-    cv::Mat kernel = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(5, 5));
+    cv::Mat kernel = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(3, 3));
     cv::morphologyEx(mask, mask, cv::MORPH_OPEN, kernel); 
 
     std::vector<std::vector<cv::Point>> contours;
@@ -33,10 +33,12 @@ int main() {
     cv::Mat result = img.clone();
     int count = 0;
 
-    for (size_t i = 0; i < contours.size(); i++) {
+    for (size_t i = 0; i < contours.size(); i++) 
+    {
         double area = cv::contourArea(contours[i]);
         
-        if (area > 100 && area < 2000) {
+        if (area > 10 && area < 10000) 
+        {
             
             cv::Point2f center;
             float radius;
@@ -44,7 +46,7 @@ int main() {
         
             double circularity = area / (3.14159 * radius * radius);
             
-            if (circularity > 0.7) { 
+            if (circularity > 0.2) { 
                 cv::circle(result, center, (int)radius, cv::Scalar(0, 0, 255), 2);
                 count++;
             }
