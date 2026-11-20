@@ -6,7 +6,7 @@
 #include <string>
 
 int main() {
-    std::string path = "../picture1.jpg"; 
+    std::string path = "../picture2.jpg"; 
     cv::Mat img = cv::imread(path);
     
     if (img.empty()) {
@@ -24,11 +24,12 @@ int main() {
     cv::Mat mask;
     cv::inRange(hsv, lower_green, upper_green, mask);
 
-    cv::Mat kernel = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(3, 3));
-    cv::morphologyEx(mask, mask, cv::MORPH_OPEN, kernel); 
+    cv::Mat erode_kernel = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(7, 7));
+    cv::Mat erode_mask;
+    cv::erode(mask, erode_mask, erode_kernel);
 
     std::vector<std::vector<cv::Point>> contours;
-    cv::findContours(mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+    cv::findContours(erode_mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
 
     cv::Mat result = img.clone();
     int count = 0;
@@ -37,24 +38,22 @@ int main() {
     {
         double area = cv::contourArea(contours[i]);
         
-        if (area > 10 && area < 10000) 
+        if (area > 400 && area < 1000) 
         {
-            
+    {
             cv::Point2f center;
             float radius;
             cv::minEnclosingCircle(contours[i], center, radius);
-        
-            double circularity = area / (3.14159 * radius * radius);
-            
-            if (circularity > 0.2) { 
-                cv::circle(result, center, (int)radius, cv::Scalar(0, 0, 255), 2);
-                count++;
+            int draw_radius = 18;
+                
+                    cv::circle(result, center, (int)radius, cv::Scalar(0, 0, 255), 2);
+                    count++;
+                }
             }
         }
-    }
 
     cv::imshow("result", result);
     
     cv::waitKey(0); 
     return 0;
-}
+    }
