@@ -16,16 +16,16 @@ int main() {
     cv::GaussianBlur(img, blur, cv::Size(5, 5), 0); 
     cv::Mat hsv;
     cv::cvtColor(blur, hsv, cv::COLOR_BGR2HSV);
-    cv::Scalar lower_light_green = cv::Scalar(35, 30, 30);
-    cv::Scalar upper_light_green = cv::Scalar(85, 255, 255);
+    cv::Scalar lower_light_green = cv::Scalar(38, 50, 100);
+    cv::Scalar upper_light_green = cv::Scalar(90, 200, 255);
     
     cv::Mat mask;
     cv::inRange(hsv, lower_light_green, upper_light_green, mask);
 
 
     cv::Mat kernel = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(7, 7));
-    cv::morphologyEx(mask, mask, cv::MORPH_OPEN, kernel);  // 开运算：去掉小白点（白球反光）
-    cv::morphologyEx(mask, mask, cv::MORPH_CLOSE, kernel); // 闭运算：填补绿球内部的反光空洞
+    cv::morphologyEx(mask, mask, cv::MORPH_OPEN, kernel);  
+    cv::morphologyEx(mask, mask, cv::MORPH_CLOSE, kernel);
 
     std::vector<std::vector<cv::Point>> contours;
     cv::findContours(mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
@@ -36,7 +36,7 @@ int main() {
     for (size_t i = 0; i < contours.size(); i++) {
         double area = cv::contourArea(contours[i]);
 
-        if (area > 150 && area < 5000) { 
+        if (area > 150 && area < 3000) { 
             
             cv::Point2f center;
             float radius;
