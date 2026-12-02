@@ -22,10 +22,10 @@ int main() {
     cv::Mat mask;
     cv::inRange(hsv, lower_light_green, upper_light_green, mask);
 
-
     cv::Mat kernel = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(7, 7));
     cv::morphologyEx(mask, mask, cv::MORPH_OPEN, kernel);  
     cv::morphologyEx(mask, mask, cv::MORPH_CLOSE, kernel);
+    cv::imshow("mask",mask);
 
     std::vector<std::vector<cv::Point>> contours;
     cv::findContours(mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
@@ -36,7 +36,7 @@ int main() {
     for (size_t i = 0; i < contours.size(); i++) {
         double area = cv::contourArea(contours[i]);
 
-        if (area > 150 && area < 3000) { 
+        if (area > 50 && area < 3000) { 
             
             cv::Point2f center;
             float radius;
@@ -53,8 +53,7 @@ int main() {
         }
     }
 
-    std::cout << "识别到绿色小球总数: " << count << std::endl;
-    cv::imshow("Mask", mask); 
+    std::cout << "识别到绿色小球总数: " << count << std::endl; 
     cv::imshow("Final Result", result);
     cv::waitKey(0);
     cv::destroyAllWindows();
