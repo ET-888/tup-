@@ -1,0 +1,3 @@
+/home/et/下载/task/build/CMakeFiles/task.dir
+/home/et/下载/task/build/CMakeFiles/edit_cache.dir
+/home/et/下载/task/build/CMakeFiles/rebuild_cache.dir
