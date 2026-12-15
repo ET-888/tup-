@@ -27,9 +27,7 @@ public:
         return X;
         
     }
-
 };
-
 
 
 // 代数最小二乘法计算拟合圆
@@ -91,6 +89,11 @@ int main(int argc, char **argv)
     SimpleTracker kf_x;
     SimpleTracker kf_y;
     bool is_kf_initialized = false;
+    double last_theta = 0;
+    double omega = 0;
+    bool has_last_theta = false;
+    double dt = 1/capture.get(cv::CAP_PROP_FPS);
+    if(dt<=0)dt = 1/30;
     while (true)
     {
         capture.read(frame);
@@ -160,23 +163,29 @@ int main(int argc, char **argv)
                                 center += p[i];
                             }
                             center /= 4;
-                            if (!is_kf_initialized)
+                            Point2f raw_center = center;
+                            points.push_back(raw_center);
+                            if (points.size() > 100)points.erase(points.begin());
+                            Vec3f circl = fitCircle(points);
+                            double cx = circl[0], cy = circl[1], radius = circl[2];
+                            double theta = atan2(raw_center.y - cy,raw_center.x - cx);
+                            if (has_last_theta)
                             {
-                                kf_x.init(center.x);
-                                kf_y.init(center.y);
-                                is_kf_initialized = true;
+                                double dtheta = theta - last_theta;
+                                if (dtheta > CV_PI) dtheta -= 2 * CV_PI;
+                                if (dtheta < -CV_PI) dtheta += 2 * CV_PI;
+                                double omega_meas = dtheta / dt;
+                                omega = 0.7 * omega + 0.3 * omega_meas;
                             }
                             else
                             {
-                                center.x = kf_x.update(center.x);
-                                center.y = kf_y.update(center.y);
+                                has_last_theta = true;
                             }
-                            points.push_back(center);
-                            Vec3f circl = fitCircle(points);
+                            last_theta = theta;
                             cv::circle(frame, Point(circl[0], circl[1]), circl[2], Scalar(0, 255, 0), 3);
                             cv::circle(frame, center, 5, Scalar(255, 0, 255), -1);
-                            cv::putText(frame, "target", center, FONT_HERSHEY_SIMPLEX, 1, Scalar(255, 255, 255), 2, LINE_AA);
-                            cv::putText(frame, "target", center + Point2f(2, 1), FONT_HERSHEY_SIMPLEX, 1, Scalar(255, 255, 255), 2, LINE_AA);
+                            cv::putText(frame, "target", raw_center, FONT_HERSHEY_SIMPLEX, 1, Scalar(255, 255, 255), 2, LINE_AA);
+                            cv::putText(frame, "target", raw_center + Point2f(2, 1), FONT_HERSHEY_SIMPLEX, 1, Scalar(255, 255, 255), 2, LINE_AA);
                             for (int j = 0; j < 4; ++j)
                             {
                                 line(frame, p[j], p[(j + 1) % 4], Scalar(255, 255, 255), 2);
