@@ -186,6 +186,19 @@ int main(int argc, char **argv)
                             cv::circle(frame, center, 5, Scalar(255, 0, 255), -1);
                             cv::putText(frame, "target", raw_center, FONT_HERSHEY_SIMPLEX, 1, Scalar(255, 255, 255), 2, LINE_AA);
                             cv::putText(frame, "target", raw_center + Point2f(2, 1), FONT_HERSHEY_SIMPLEX, 1, Scalar(255, 255, 255), 2, LINE_AA);
+                            double theta_pred = theta + omega * dt;
+                            cv::Point2f pred(cx + radius * cos(theta_pred), cy + radius * sin(theta_pred));
+                            for (int k = 0; k < 4; ++k)
+                            {
+                               double th = theta + omega *(dt * k/5);
+                               cv::Point2f pt(cx + radius * cos(th), cy + radius * sin(th));
+                               cv::circle(frame, pt, 2, Scalar(0, 0, 255), -1);
+                            }
+                            cv::circle(frame, pred, 8, Scalar(0, 0, 255), 2);
+                            cv::putText(frame, "pred", pred, FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2, LINE_AA);
+                            char buf[64];
+                            sprintf(buf, "omega: %.2f rad/s", omega);
+                            cv::putText(frame, buf, Point(10, 30), FONT_HERSHEY_SIMPLEX, 0.8, Scalar(0, 255, 0), 2, LINE_AA);
                             for (int j = 0; j < 4; ++j)
                             {
                                 line(frame, p[j], p[(j + 1) % 4], Scalar(255, 255, 255), 2);
